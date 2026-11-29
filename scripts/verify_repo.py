@@ -17,6 +17,8 @@ for rel in ("adapters/zcode/config-snippet.json","adapters/claude/settings-snipp
 for p in (ROOT/"hooks").glob("*.py"): compile(p.read_text(),str(p),"exec")
 for rel in ["skills/hardcoding-verify-done/SKILL.md","install.py","configure_telegram.py","verify_install.py","PROMPT.md","PRACTICAL.md","practical/index.html"]:
     if not (ROOT/rel).is_file(): problems.append("missing: "+rel)
+agents=(ROOT/"AGENTS.md").read_text(encoding="utf-8")
+if "## 5. Не переспрашивай, продолжай" not in agents or "## 6. Мои данные" not in agents: problems.append("AGENTS.md: нет раздела «Не переспрашивай, продолжай» перед «Мои данные»")
 if problems:
     [print("FAIL:",x) for x in problems]; raise SystemExit(1)
 print("PASS: repo structure, JSON, Python syntax and bounded secret scan")
