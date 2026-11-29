@@ -80,6 +80,21 @@ def merge_config(runtime:str):
         if runtime=="codex" and adapter.get("description") and "description" not in base: base["description"]=adapter["description"]
     path.write_text(json.dumps(base,ensure_ascii=False,indent=2)+"\n");return path,old_backup
 
+ASK_RULE_HEADING="## 5. Не переспрашивай, продолжай"
+
+def ask_rule_block()->str:
+    """Раздел «Не переспрашивай» из шаблона AGENTS.md: один источник правды для новой и для уже стоящей инструкции."""
+    text=(KIT/"AGENTS.md").read_text(encoding="utf-8");start=text.index(ASK_RULE_HEADING);end=text.index("\n## ",start+1)
+    return text[start:end].strip().replace(ASK_RULE_HEADING,"## Не переспрашивай, продолжай",1)+"\n"  # без номера: в чужой инструкции своя нумерация
+
+def ensure_ask_rule(instruction:Path)->Path|None:
+    """В уже стоящую инструкцию дописывает раздел «Не переспрашивай», если его нет. Остальное не трогает, перед правкой — backup."""
+    text=instruction.read_text(encoding="utf-8")
+    if "Не переспрашивай" in text: return None
+    b=backup(instruction)
+    instruction.write_text(text.rstrip("\n")+"\n\n"+ask_rule_block(),encoding="utf-8")
+    return b
+
 def copy_tree_with_backups(src:Path,dst:Path):
     dst.mkdir(parents=True,exist_ok=True);backups=[]
     for item in src.rglob("*"):
@@ -106,6 +121,9 @@ def main()->int:
             installed_skills.append(skill_src.name)
     instruction=Path(cfg["instruction"]);instruction.parent.mkdir(parents=True,exist_ok=True)
     if not instruction.exists(): shutil.copy2(KIT/"AGENTS.md",instruction)
+    else:
+        rule_backup=ensure_ask_rule(instruction)
+        if rule_backup: backups.append(rule_backup);print(f"PASS: instruction rule added «Не переспрашивай» -> {instruction}")
     config_path,config_backup=merge_config(runtime)
     if config_backup: backups.append(config_backup)
     print(f"PASS: runtime={runtime}");print(f"PASS: hooks={DEST/'hooks'}");print(f"PASS: skills={len(installed_skills)} -> {cfg['skill_dir']}");print(f"PASS: config merged={config_path}");print(f"PASS: instruction={'created' if instruction.exists() else 'missing'} {instruction}")

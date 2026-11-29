@@ -37,7 +37,7 @@
 
 ## Что внутри
 
-- `AGENTS.md` — короткий шаблон постоянной инструкции.
+- `AGENTS.md` — короткий шаблон постоянной инструкции. Раздел «Не переспрашивай, продолжай»: агент читает «Мои данные» и файлы проекта и не задаёт заново вопросы, на которые уже есть ответ.
 - `skills/` — **19 готовых Agent Skills**: `hardcoding-verify-done` + 18 практических (лендинги и маркетинг: expert-landing-express, marketing-landing-cro, viral-hooks, viral-short-form; дизайн и документы: cc-design, mobile-html-artifact, frontend-design, google-sheets-design; Telegram: telegram, telegram-mini-apps, telegram-initdata-validation, telegram-telegraph-publisher; инженерия: deployment-guide, hostinger-vps, supabase-integration, systematic-debugging, owasp-security, epic-planner). Все санитизированы — без секретов, только плейсхолдеры.
 - `hooks/` — универсальное ядро lifecycle hooks.
 - `adapters/` — отдельные конфиги для ZCode, Claude Code и Codex.
@@ -60,7 +60,7 @@ python3 ~/.hardcoding-agent-kit/configure_telegram.py
 На Windows: `py ~/.hardcoding-agent-kit/configure_telegram.py`.
 
 Installer:
-- не стирает существующие инструкции;
+- не стирает существующие инструкции; в уже стоящую дописывает только раздел «Не переспрашивай, продолжай», если его нет (с backup);
 - перед изменением существующего JSON-конфига делает timestamped backup;
 - добавляет только свои hook-группы;
 - не удаляет MCP, settings и другие существующие поля;
